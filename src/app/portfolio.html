@@ -1,0 +1,169 @@
+<a class="skip" href="#projects">Skip to projects</a>
+<header [class.fixed]="solid() || menu()" [class.inverse]="index()!==0 && !solid() && !menu()">
+  <div class="bar inset">
+    <a href="#home" class="logo" aria-label="Omar Walid Badr, home" (click)="menu.set(false)"><img src="mark.svg" alt=""></a>
+    <nav id="main-nav" [class.open]="menu()" aria-label="Main navigation">
+      @for (name of nav; track name) {<a [href]="'#'+name.toLowerCase()" (click)="menu.set(false)">{{name}}</a>}
+    </nav>
+    <div class="bar-actions"><a class="cv" [href]="cv" download>Download CV <span aria-hidden="true">↓</span></a>
+      <button class="menu" aria-controls="main-nav" [attr.aria-expanded]="menu()" [attr.aria-label]="menu()?'Close navigation':'Open navigation'" (click)="menu.set(!menu())">{{menu()?'×':'☰'}}</button>
+    </div>
+  </div>
+</header>
+@if(menu()){<button class="shade" aria-label="Dismiss navigation" (click)="menu.set(false)"></button>}
+<main>
+  <section class="hero" id="home" aria-labelledby="name" aria-roledescription="carousel" (touchstart)="startSwipe($event)" (touchend)="endSwipe($event)">
+    @for (p of featured; track p.id; let i=$index) {
+      <div class="hero-photo" [class.show]="i===index()"><img [src]="p.frames[0].src" [alt]="p.frames[0].caption" [attr.aria-hidden]="i!==index()" [attr.fetchpriority]="i===0?'high':'low'" draggable="false"></div>
+    }
+    <div class="wash" [class.dark]="index()!==0"></div>
+    <div class="identity inset"><h1 id="name">Omar Walid Badr</h1><p>Architect &amp; Landscape Designer <i aria-hidden="true"></i><span>Copenhagen, Denmark</span></p></div>
+    <div class="hero-tools inset">
+      <a class="hero-credit" [href]="'#project/'+hero().id" [attr.aria-label]="'Explore '+hero().title"><span class="round" aria-hidden="true">+</span>
+        <span aria-live="polite" aria-atomic="true"><strong>{{hero().title}}</strong><small>{{hero().location}} · {{hero().year}}</small></span>
+      </a>
+      <div class="thumbnails" aria-label="Featured projects">
+        @for(p of featured; track p.id; let i=$index){<button [attr.aria-label]="'Feature '+p.title" [attr.aria-pressed]="index()===i" (click)="index.set(i)"><img [src]="p.frames[0].src" alt=""></button>}
+      </div>
+      <div class="controls"><span class="count">0{{index()+1}} <i></i> 04</span>
+        <button class="round" aria-label="Previous featured project" (click)="move(-1)">‹</button><button class="round" aria-label="Next featured project" (click)="move(1)">›</button>
+      </div>
+    </div>
+  </section>
+  <section class="section inset" id="projects" aria-labelledby="projects-heading">
+    <div class="heading"><h2 id="projects-heading">Selected projects</h2><a class="line-link" [href]="book" target="_blank" rel="noopener">Full portfolio (PDF)</a></div>
+    <div class="toolbar"><div class="filters" role="group" aria-label="Filter projects">
+      @for(f of filters; track f){<button [attr.aria-pressed]="filter()===f" (click)="filter.set(f)">{{f}}</button>}
+    </div><div class="views" role="group" aria-label="Project layout">
+      <button class="map-toggle" [attr.aria-pressed]="layout()==='map'" (click)="layout.set('map')">Map</button>
+      <button aria-label="Grid view" [attr.aria-pressed]="layout()==='grid'" (click)="layout.set('grid')">⊞</button><button aria-label="List view" [attr.aria-pressed]="layout()==='list'" (click)="layout.set('list')">☷</button>
+    </div></div><p class="sr-only" role="status">{{visible().length}} projects shown</p>
+    @if (layout()==='map') {
+      @let focus = mapProject();
+      <div class="project-map" aria-label="Project mind map">
+        <div class="map-picker" role="group" aria-label="Choose a project">
+          @for(p of visible(); track p.id) {
+            <button [attr.aria-pressed]="focus.id===p.id" (click)="selectedId.set(p.id)">{{p.title}}</button>
+          }
+        </div>
+        <div class="map-canvas">
+          <div class="map-branch map-studies">
+            <h3>Project views</h3>
+            @for(view of focus.frames.slice(1,4); track view.src; let i=$index) {
+              <a [href]="'#project/'+focus.id+'?image='+(i+1)">
+                <img [src]="view.src" alt="" loading="lazy"><span>{{view.caption}}</span>
+              </a>
+            }
+          </div>
+          <a class="map-focus" [href]="'#project/'+focus.id">
+            <img [src]="focus.frames[0].src" [alt]="focus.frames[0].caption" loading="lazy">
+            <div><small>{{focus.location}} · {{focus.year}}</small><h3>{{focus.title}} <span aria-hidden="true">↗</span></h3></div>
+          </a>
+          @if(mapRelated().length) {
+            <div class="map-branch map-related">
+              <h3>Explore next</h3>
+              @for(p of mapRelated(); track p.id) {
+                <button (click)="selectedId.set(p.id)"><img [src]="p.frames[0].src" alt="" loading="lazy"><span>{{p.title}}</span></button>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    } @else {
+    <div class="work" [class.list]="layout()==='list'" [class.all]="filter()==='All'">
+      @for(p of visible(); track p.id) {
+        <a class="project" [href]="'#project/'+p.id">
+          <div class="work-image"><img [src]="p.id==='sciara-vista'?'images/room.jpg':p.frames[0].src" [alt]="p.id==='sciara-vista'?'View from one of the suites':p.frames[0].caption" loading="lazy"><span class="round" aria-hidden="true">+</span></div>
+          <h3>{{p.title}}</h3><span class="where">{{p.location}}</span><span class="type">{{p.type}}</span><span class="year">{{p.year}}</span>
+        </a>
+      }
+    </div>
+    }
+  </section>
+  <section class="section about" id="about" aria-labelledby="about-heading">
+    <div class="split inset"><figure class="portrait"><img src="images/omar-badr.jpg" alt="Omar Walid Badr" width="400" height="500" loading="lazy"></figure>
+      <div class="bio"><h2 id="about-heading">About Omar</h2>
+        <p class="lead">Born in Alexandria, Omar Walid Badr is an Egyptian architect and landscape designer based in Copenhagen.</p>
+        <p>For his graduation project, Omar proposed turning Alexandria’s former salt and soda factory into a school for the creative industries. His work often starts with what a place already holds, from the stone walls of a Sardinian mine to the shifting shores of the Venetian lagoon.</p>
+        <p>Omar works at Atelier Lorentzen Langkilde while pursuing a master’s in Sustainable Architecture and Landscape Design at Politecnico di Milano. His experience spans cultural buildings, housing and public landscapes in Egypt, Saudi Arabia and Italy.</p>
+        <p>Outside architecture, he has represented Egypt in artistic gymnastics and worked as a coach and judge.</p>
+        <div class="actions"><a class="pill" [href]="cv" download>Download CV <span aria-hidden="true">↓</span></a><a class="line-link" href="#contact">Get in touch</a></div>
+      </div>
+    </div>
+  </section>
+  <section class="section inset resume" id="experience" aria-labelledby="experience-heading">
+    <div class="ledger"><h2 id="experience-heading">Experience</h2><div class="entries">
+      @for(job of jobs; track job.period; let i=$index) {
+        <details [open]="i===0"><summary><span class="period">{{job.period}}</span><span class="entry-title">{{job.studio}}<small>{{job.role}} · {{job.location}}</small></span><span class="toggle" aria-hidden="true">+</span></summary>
+          <div class="scope"><p>{{job.detail}}</p>@if(job.works.length){<ul>@for(w of job.works; track w){<li>{{w}}</li>}</ul>}
+            @if(job.project){<a class="line-link" [href]="'#project/'+job.project">View project</a>}
+          </div>
+        </details>
+      }
+    </div></div>
+    <div class="ledger"><h2>Education</h2><div class="entries">
+      @for(e of education; track e.period){<div class="entry"><span class="period">{{e.period}}</span><span class="entry-title">{{e.title}}<small>{{e.institution}}</small>@if(e.note){<small>{{e.note}}</small>}</span></div>}
+    </div></div>
+    <div class="ledger skills"><h2>Design tools</h2><div class="entries">
+      <div class="entry"><span class="period">Drawing &amp; mapping</span><span>AutoCAD · QGIS · Adobe Illustrator</span></div>
+      <div class="entry"><span class="period">3D modelling</span><span>Rhino · Grasshopper · 3ds Max</span></div>
+      <div class="entry"><span class="period">Visualisation</span><span>Corona Renderer · V-Ray · Enscape · D5 Render · Photoshop</span></div>
+    </div></div>
+  </section>
+  <section class="section inset recognition" id="awards" aria-labelledby="awards-heading">
+    <div class="heading"><h2 id="awards-heading">Awards &amp; recognition</h2><a class="line-link" href="documents/Omar-Badr-Certificates.pdf" target="_blank" rel="noopener">View certificates</a></div>
+    <div class="award-layout"><figure><img src="images/riba.jpg" alt="The AASTMT teams at the RIBA Cityscape Design Charrette" width="1078" height="1231" loading="lazy"><figcaption>Cityscape Design Charrette, Cairo, 2022. Photograph courtesy of AASTMT.</figcaption></figure>
+      <div class="awards-list">@for(a of awards; track a.title){
+        <a class="award" [href]="a.url" target="_blank" rel="noopener"><span class="period">{{a.year}}</span><strong>{{a.title}}</strong><small>{{a.host}}</small><span class="place">{{a.result}} <span aria-hidden="true">↗</span></span></a>
+      }</div>
+    </div>
+  </section>
+</main>
+<footer id="contact"><div class="inset"><h2>Get in touch</h2>
+  <div class="email-row"><a id="email" [href]="'mailto:'+email">{{email}}</a><button class="round" aria-label="Copy email address" (click)="copyEmail()">{{copied()?'✓':'⧉'}}</button><span role="status">{{copied()?'Email copied':''}}</span></div>
+  <button class="email-action line-link" [attr.aria-expanded]="draft()" (click)="draft.set(!draft())">{{draft()?'Close enquiry':'Write an enquiry'}}</button>
+  @if(draft()){<form #form (submit)="compose($event,form)">
+    <label>Your name<input name="name" required autocomplete="name" maxlength="100"></label><label>Subject<input name="subject" required maxlength="150"></label>
+    <label>Message<textarea name="message" rows="4" required maxlength="4000"></textarea></label><button class="cv" type="submit">Open email draft ↗</button>
+  </form>}
+  <div class="social-row"><div class="socials">@for(s of social; track s.name){<a [href]="s.url" target="_blank" rel="noopener">{{s.name}} <span aria-hidden="true">↗</span></a>}</div><a class="cv" [href]="cv" download>Download CV <span aria-hidden="true">↓</span></a></div>
+  <div class="end"><a class="logo" href="#home" aria-label="Back to home"><img src="mark.svg" alt=""></a><span>© 2026 Omar Walid Badr</span><a href="#home">Back to top ↑</a></div>
+</div></footer>
+
+<dialog #modal (cancel)="$event.preventDefault(); closeProject()" [class.enlarged]="expanded()" [attr.aria-label]="project()?.title">
+  <div class="viewer-bar">
+    <img src="mark.svg" alt="" width="70"><span class="viewer-title">{{project()?.title}}</span>
+    <button class="close" (click)="closeProject()" [attr.aria-label]="expanded()?'Exit full screen':'Close project'">{{expanded()?'Exit full screen':'Close'}} <span aria-hidden="true">×</span></button>
+  </div>
+  @if(project(); as item) {
+    @let current = item.frames[frame()];
+    <div class="viewer-layout">
+      <div class="gallery">
+        <button class="stage" [attr.aria-label]="expanded()?'Return to details':'Enlarge image'" (touchstart)="startSwipe($event)" (touchend)="endSwipe($event,true)" (click)="expanded.set(!expanded())"><img [src]="current.src" [alt]="current.caption"></button>
+        <div class="gallery-bar"><div class="stepper"><button class="round" aria-label="Previous image" (click)="moveFrame(-1)">‹</button><span>{{frame()+1}} / {{item.frames.length}}</span><button class="round" aria-label="Next image" (click)="moveFrame(1)">›</button></div>
+          <p aria-live="polite">{{current.caption}}</p><button class="round" [attr.aria-label]="expanded()?'Show project details':'Full screen'" (click)="expanded.set(!expanded())">⤢</button>
+        </div>
+        <div class="frames" aria-label="Select a view">@for(view of item.frames; track view.src; let i=$index){
+          <button [attr.aria-label]="view.caption" [attr.aria-pressed]="frame()===i" (click)="frame.set(i)"><img [src]="view.src" alt="" loading="lazy"></button>
+        }</div>
+      </div>
+      <article>
+        <p class="meta">{{item.location}} · {{item.year}}</p><h2>{{item.title}}</h2><p class="description">{{item.description}}</p>
+        <dl>@if(item.award){<div><dt>Recognition</dt><dd>{{item.award}}</dd></div>}
+          <div><dt>Project</dt><dd>{{item.scope}}</dd></div><div><dt>Omar’s role</dt><dd>{{item.role}}</dd></div>
+          @if(item.credits){<div><dt>Credits</dt><dd>{{item.credits}}</dd></div>}
+        </dl>
+        <div class="sources"><a class="line-link" [href]="book+'#page='+item.page" target="_blank" rel="noopener">Portfolio (PDF)</a>
+          @if(item.link){<a class="line-link" [href]="item.link" target="_blank" rel="noopener">{{item.link.includes('behance')?'View on Behance':item.id==='archipelagoon'?'Workshop booklet':'Competition results'}}</a>}
+        </div>
+      </article>
+    </div>
+    <div class="gallery-related">
+      <h3>Explore next</h3>
+      @for(p of galleryRelated(); track p.id) {
+        <a [href]="'#project/'+p.id"><img [src]="p.frames[0].src" alt="" loading="lazy"><span>{{p.title}} ↗</span></a>
+      }
+    </div>
+    <button class="advance"  (click)="nextProject()">Next project <span aria-hidden="true">→</span></button>
+  }
+</dialog>
